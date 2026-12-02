@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>高校研究报告图表优化｜23 图对照</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <section class="intro">
+      <div><span class="section-no">01 / DESIGN PRINCIPLES</span><h2>以阅读效率为中心</h2></div>
+      <div class="principles"><span>清楚的标题与统计范围</span><span>一致的系列配色</span><span>可直接比较的标注</span><span>可追溯的数据状态</span></div>
+    </section>
+    <section class="controls" aria-label="筛选图表">
+      <div class="control-label"><span class="section-no">02 / BEFORE & AFTER</span><h2>图表优化对照</h2></div>
+      <div class="filters" id="filters"></div>
+    </section>
+    <p class="data-note">数据边界：图 1–8 为原图估读值，仅用于样式验证；图 14 为正文约数；占比图缺少样本量。商业报告参考仅用于图形形式对照，数据口径不同。不得将此页面数值直接作为正式统计结论。</p>
+    <div id="comparisons"></div>
+    <section class="outro"><span class="section-no">03 / REUSE</span><h2>同一套规则，适配不同报告</h2><p>图表数量、标题、分类、单位、数据状态和主题由配置决定。新报告可替换数据与配置；需要新分析能力时再增加图表组件。</p><p>图形选型参考 <a href="https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary" target="_blank" rel="noopener">Financial Times Visual Vocabulary</a>；准确性与可读性原则参考 <a href="https://ant.design/docs/spec/visual/" target="_blank" rel="noopener">Ant Design 可视化规范</a>。各卡片下方的高校商业报告链接仅说明对应图形形式，报告数据未移用。</p><a href="README.md">查看数据说明与接入方法 →</a></section>
+  </main>
+  <dialog id="chart-preview" aria-label="放大查看优化图"><div class="preview-head"><h2></h2><button id="preview-close" type="button">关闭</button></div><div class="preview-graphic"></div></dialog>
+  <footer>高校研究报告图表样式优化 · 试点展示 · 2026</footer>
+  <script src="charts-data.js"></script>
+  <script src="charts.js"></script>
+</body>
+</html>
