@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import openpyxl
@@ -35,7 +36,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto("http://localhost:8765/", wait_until="networkidle")
+    page.goto(sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765/", wait_until="networkidle")
     assert page.locator(".comparison").count() == 22
     assert page.evaluate("window.__REPORT_QA.charts.size") == 22
     assert page.locator(".chart svg").count() == 22
