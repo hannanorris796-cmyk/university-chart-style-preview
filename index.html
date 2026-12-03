@@ -1,30 +1,28 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:,">
-  <title>数控技术专业（群）｜22 张图表优化对照</title>
-  <link rel="stylesheet" href="style.css?v=20261203-mx4">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>高校研究报告图表优化｜23 图对照</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main>
-    <header class="page-head">
-      <div class="kicker">数控技术专业（群）产业适配报告 · 图表样式校对</div>
-      <h1>22 张图表优化前后对照</h1>
-      <p>按高校商业报告的阅读习惯重排图形。左侧为原图，右侧为可编辑的重新设计图；麦可思与新锦程的截图仅作视觉样式参照，图中数值均来自提供的 Excel。</p>
-      <div class="head-actions"><a href="数控技术专业（群）产业适配报告_22张图表数据整理_丰富展示版.xlsx" download>下载原始 Excel</a><a href="https://github.com/hannanorris796-cmyk/university-chart-style-preview" target="_blank" rel="noopener">下载网页源码</a></div>
-    </header>
-    <section class="method" aria-label="图表方法">
-      <span><i class="swatch mycos"></i>麦可思青蓝：年度比较、产业节点、环图</span>
-      <span><i class="swatch new"></i>新锦程蓝：排名、构成、薪资分布</span>
-      <span>原值直接可读 · 增幅与倍数另有注释 · 来源逐图保留</span>
+    <section class="intro">
+      <div><span class="section-no">01 / DESIGN PRINCIPLES</span><h2>以阅读效率为中心</h2></div>
+      <div class="principles"><span>清楚的标题与统计范围</span><span>一致的系列配色</span><span>可直接比较的标注</span><span>可追溯的数据状态</span></div>
     </section>
-    <section class="filter-row"><h2>优化效果</h2><div id="filters" role="group" aria-label="筛选图表"></div></section>
+    <section class="controls" aria-label="筛选图表">
+      <div class="control-label"><span class="section-no">02 / BEFORE & AFTER</span><h2>图表优化对照</h2></div>
+      <div class="filters" id="filters"></div>
+    </section>
+    <p class="data-note">数据边界：图 1–8 为原图估读值，仅用于样式验证；图 14 为正文约数；占比图缺少样本量。商业报告参考仅用于图形形式对照，数据口径不同。不得将此页面数值直接作为正式统计结论。</p>
     <div id="comparisons"></div>
-    <section class="source-block"><h2>参考与使用方式</h2><p>参考截图：<a href="references/sheet_maikesi.jpg" target="_blank">麦可思图表页</a>、<a href="references/sheet_xinjincheng_1.jpg" target="_blank">新锦程图表页 1</a>、<a href="references/sheet_xinjincheng_2.jpg" target="_blank">新锦程图表页 2</a>、<a href="references/sheet_xinjincheng_3.jpg" target="_blank">新锦程图表页 3</a>。有对应图形时标出参考图号；没有同图型案例时明确说明。参考图的数据未用于新图。</p><p>点击“编辑数据”可修改本地显示、下载编辑后的 JSON 或恢复源表。图表主题集中在 <code>theme.js</code>，图形模板集中在 <code>chart-options.js</code>，原数据在 <code>charts-data.js</code>。修改一处即可复用到其他报告。</p></section>
+    <section class="outro"><span class="section-no">03 / REUSE</span><h2>同一套规则，适配不同报告</h2><p>图表数量、标题、分类、单位、数据状态和主题由配置决定。新报告可替换数据与配置；需要新分析能力时再增加图表组件。</p><p>图形选型参考 <a href="https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary" target="_blank" rel="noopener">Financial Times Visual Vocabulary</a>；准确性与可读性原则参考 <a href="https://ant.design/docs/spec/visual/" target="_blank" rel="noopener">Ant Design 可视化规范</a>。各卡片下方的高校商业报告链接仅说明对应图形形式，报告数据未移用。</p><a href="README.md">查看数据说明与接入方法 →</a></section>
   </main>
-  <dialog id="editor"><form method="dialog" class="editor-shell"><div class="editor-head"><div><span class="kicker">可编辑图表</span><h2 id="editor-title"></h2></div><button type="submit" class="icon-btn" aria-label="关闭编辑器">×</button></div><p class="editor-hint">直接修改分类、年份和数值；保存后即时重绘。编辑内容只保存在当前浏览器。</p><div class="editor-table-wrap"><table id="editor-table"><thead><tr><th>分类</th><th>年份</th><th>数值</th><th>取值说明</th></tr></thead><tbody></tbody></table></div><div class="editor-actions"><button type="button" id="editor-add">增加一行</button><button type="button" id="editor-reset">恢复源表</button><button type="button" id="editor-export">下载 JSON</button><button type="button" class="primary" id="editor-save">保存并重绘</button></div><p id="editor-error" role="alert"></p></form></dialog>
-  <script src="echarts.min.js"></script><script src="charts-data.js?v=20261203-mx4"></script><script src="theme.js?v=20261203-mx4"></script><script src="chart-options.js?v=20261203-mx4"></script><script src="app.js?v=20261203-mx4"></script>
+  <dialog id="chart-preview" aria-label="放大查看优化图"><div class="preview-head"><h2></h2><button id="preview-close" type="button">关闭</button></div><div class="preview-graphic"></div></dialog>
+  <footer>高校研究报告图表样式优化 · 试点展示 · 2026</footer>
+  <script src="charts-data.js"></script>
+  <script src="charts.js"></script>
 </body>
 </html>
