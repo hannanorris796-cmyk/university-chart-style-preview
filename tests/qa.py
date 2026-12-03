@@ -42,8 +42,10 @@ with sync_playwright() as p:
     assert page.locator(".chart svg").count() == 22
     assert page.evaluate("[1,2].every(id => window.__REPORT_QA.templates.modes[id] === 'sectorCards')")
     assert page.evaluate("[3,4].every(id => window.__REPORT_QA.templates.modes[id] === 'pairedNodes')")
-    assert page.evaluate("[6,8].every(id => window.__REPORT_QA.templates.modes[id] === 'nodeCards')")
-    assert page.evaluate("window.__REPORT_QA.templates.modes[11] === 'depthPie' && window.__REPORT_QA.templates.modes[14] === 'milestones'")
+    assert page.evaluate("[6,8].every(id => window.__REPORT_QA.templates.modes[id] === 'nodeTrends')")
+    assert page.evaluate("window.__REPORT_QA.templates.modes[11] === 'focusPie' && window.__REPORT_QA.templates.modes[14] === 'milestones'")
+    assert page.evaluate("window.__REPORT_QA.templates.modes[9] === 'ranking' && window.__REPORT_QA.templates.modes[16] === 'halfDonut'")
+    assert page.evaluate("[18,21].every(id => window.__REPORT_QA.templates.modes[id] === 'salaryBand')")
     assert page.evaluate("window.__REPORT_QA.templates.modes[17] === 'topThree' && window.__REPORT_QA.templates.modes[22] === 'editorialDonut' && window.__REPORT_QA.templates.modes[23] === 'experienceBand'")
     assert page.evaluate("[...window.__REPORT_QA.charts.values()].every(chart => chart.getDataURL({type:'svg'}).startsWith('data:image/svg+xml'))")
     assert page.evaluate("[...document.querySelectorAll('.original-wrap img')].every(img => img.complete && img.naturalWidth > 0)")
@@ -53,7 +55,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(ROOT / "qa-desktop.png"), full_page=False)
     page.locator('.comparison[data-id="11"] .chart').screenshot(path=str(ROOT / "qa-composition.png"))
     page.locator('.comparison[data-id="15"] .chart').screenshot(path=str(ROOT / "qa-salary.png"))
-    for number in (1, 3, 6, 8, 9, 10, 12, 14, 16, 17, 19, 20, 22, 23):
+    for number in (1, 3, 6, 8, 9, 10, 12, 14, 16, 17, 18, 19, 20, 21, 22, 23):
         page.locator(f'.comparison[data-id="{number}"] .chart').screenshot(path=str(ROOT / f"qa-chart-{number}.png"))
     page.locator('.comparison[data-id="1"] .figure-actions button').first.click()
     assert page.locator("#editor").is_visible()

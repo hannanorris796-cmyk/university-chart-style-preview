@@ -39,6 +39,12 @@
   const graphicLine = (x1,y1,x2,y2,color=T.grid,width=1) => ({
     type:'line',silent:true,shape:{x1,y1,x2,y2},style:{stroke:color,lineWidth:width}
   });
+  const graphicCircle = (x,y,r,fill,stroke='#fff',lineWidth=2) => ({
+    type:'circle',silent:true,shape:{cx:x,cy:y,r},style:{fill,stroke,lineWidth}
+  });
+  const graphicPolyline = (points,color,width=2) => ({
+    type:'polyline',silent:true,shape:{points},style:{stroke:color,lineWidth:width,fill:'none',lineJoin:'round'}
+  });
   const reportCanvas = (family,unit) => ({...base(family,unit),tooltip:{show:false},legend:{show:false},
     grid:undefined,xAxis:undefined,yAxis:undefined,series:[],graphic:[]});
   const chartWidth = size => Math.max(320,Number(size?.width)||720);
@@ -143,40 +149,48 @@
     });
     return o;
   }
-  function nodeCards(c,family,size) {
+  function nodeTrends(c,family,size) {
     const o=reportCanvas(family,c.unit),w=chartWidth(size),g=o.graphic,colors=palette(family);
     const inner=(w-54)/2;
     industryGroups(c).forEach((group,gi)=>{
-      const y=14+gi*164;
-      g.push(graphicText(20,y+10,short(group.name),15,T.ink,700));
-      g.push(graphicLine(20,y+28,w-20,y+28,T.grid));
+      const y=12+gi*185,peak=Math.max(...group.cats.flatMap(cat=>years.map(year=>valueAt(c,cat,year))));
+      g.push(graphicText(20,y+9,short(group.name),14,T.ink,700));
+      g.push(graphicLine(20,y+25,w-20,y+25,T.grid));
       group.cats.forEach((cat,ci)=>{
-        const x=20+ci*(inner+14),top=y+41,v=valueAt(c,cat,2026);
-        g.push(graphicRect(x,top,inner,104,'#F8FAFB',T.grid,3));
-        g.push(graphicRect(x,top,4,104,colors[gi]));
-        g.push(graphicText(x+15,top+22,short(cat),12,T.ink,700));
-        g.push(graphicText(x+15,top+56,preciseCompact(v),22,colors[gi],700));
-        g.push(graphicText(x+inner-13,top+57,'2026',10,T.muted,600,'right'));
-        g.push(graphicText(x+15,top+86,`2024 ${preciseCompact(valueAt(c,cat,2024))}  ·  2025 ${preciseCompact(valueAt(c,cat,2025))}`,10,T.muted));
+        const x=20+ci*(inner+14),top=y+34,values=years.map(year=>valueAt(c,cat,year));
+        const growth=(values[2]/values[0]-1)*100;
+        const plotLeft=x+22,plotRight=x+inner-22,plotTop=top+45,plotBottom=top+93;
+        const points=values.map((v,i)=>[plotLeft+i*(plotRight-plotLeft)/2,plotBottom-(v/peak)*(plotBottom-plotTop)]);
+        g.push(graphicRect(x,top,inner,139,'#F9FBFC',T.grid,3));
+        g.push(graphicText(x+13,top+19,short(cat),11,T.ink,700));
+        g.push(graphicText(x+inner-13,top+19,`两年 +${growth.toFixed(1)}%`,10,colors[gi],700,'right'));
+        g.push(graphicLine(plotLeft,plotBottom,plotRight,plotBottom,'#D6E4EA'));
+        g.push(graphicPolyline(points,colors[gi],3));
+        points.forEach((p,i)=>{
+          const align=i===0?'left':i===2?'right':'center';
+          g.push(graphicCircle(p[0],p[1],i===2?5:4,colors[gi]));
+          g.push(graphicText(p[0],top+101,String(years[i]),9,T.muted,600,align));
+          g.push(graphicText(p[0],top+121,preciseCompact(values[i]),i===2?12:10,i===2?colors[gi]:T.ink,700,align));
+        });
       });
     });
     return o;
   }
   function milestones(c,family,size) {
     const o=reportCanvas(family,c.unit),w=chartWidth(size),g=o.graphic,colors=palette(family);
-    const rows=[...c.rows].sort((a,b)=>a.year-b.year),gap=18,cardW=(w-40-gap*2)/3;
-    g.push(graphicText(20,29,'京津冀专业岗位需求量  /  条',13,T.muted,600));
+    const rows=[...c.rows].sort((a,b)=>a.year-b.year),gap=22,slotW=(w-46-gap*2)/3;
+    const peak=Math.max(...rows.map(r=>r.value)),baseline=266,maxH=174;
+    g.push(graphicText(22,27,'京津冀专业岗位需求量  /  条',13,T.muted,600));
+    g.push(graphicLine(22,baseline,w-22,baseline,'#A9BECA'));
     rows.forEach((r,i)=>{
-      const x=20+i*(cardW+gap),last=i===rows.length-1,fill=last?colors[0]:'#F7FAFB';
-      g.push(graphicRect(x,77,cardW,170,fill,last?'none':T.grid,3));
-      g.push(graphicText(x+16,107,`${r.year} 年`,13,last?'#D6E9F4':T.muted,700));
-      g.push(graphicText(x+16,161,fmt(r.value,c.unit),27,last?'#fff':T.ink,700));
-      g.push(graphicText(x+16,208,'岗位需求',11,last?'#D6E9F4':T.muted));
-      if(i<2)g.push(graphicText(x+cardW+gap/2,160,'›',28,colors[1],700,'center'));
+      const cx=23+i*(slotW+gap)+slotW/2,last=i===2,barW=Math.min(104,slotW*.57);
+      const h=maxH*r.value/peak;
+      g.push(graphicRect(cx-barW/2,baseline-h,barW,h,last?colors[0]:colors[i+1],'none',2));
+      g.push(graphicText(cx,baseline-h-22,fmt(r.value,c.unit),last?23:17,last?colors[0]:T.ink,700,'center'));
+      g.push(graphicText(cx,baseline+24,`${r.year} 年`,12,T.ink,700,'center'));
     });
     const ratio=rows[2].value/rows[1].value;
-    g.push(graphicLine(20,278,w-20,278,T.grid));
-    g.push(graphicText(20,311,`2026 年约为 2025 年的 ${ratio.toFixed(2)} 倍`,17,colors[0],700));
+    g.push(graphicText(w-23,328,`2026 年约为 2025 年的 ${ratio.toFixed(2)} 倍`,13,colors[0],700,'right'));
     return o;
   }
   function topThree(c,family,size) {
@@ -227,14 +241,15 @@
     return o;
   }
   function ranking(c,family) {
-    const o=base(family,c.unit),rows=[...c.rows].sort((a,b)=>b.value-a.value),max=Math.max(...rows.map(r=>r.value));
-    o.legend={show:false};o.grid={left:195,right:82,top:20,bottom:27};
-    o.xAxis={type:'value',min:0,max:Math.ceil(max*1.13),...axis,
-      axisLabel:{...axis.axisLabel,formatter:v=>c.unit==='%'?`${v}%`:compact(v)}};
+    const o=base(family,c.unit),rows=[...c.rows].sort((a,b)=>b.value-a.value);
+    o.legend={show:false};o.grid={left:195,right:77,top:58,bottom:27};
+    o.graphic=[graphicText(195,23,'浅色轨道 = 全部岗位的 100% ；深色长度 = 该岗位群占比',11,T.muted,600)];
+    o.xAxis={type:'value',min:0,max:100,interval:25,...axis,
+      axisLabel:{...axis.axisLabel,formatter:v=>`${v}%`}};
     o.yAxis={type:'category',data:rows.map(r=>r.category),inverse:true,...axis,
       axisLabel:{color:T.ink,fontSize:11,width:178,overflow:'truncate'},splitLine:{show:false}};
-    o.series=[{type:'bar',barMaxWidth:19,data:rows.map((r,i)=>({value:r.value,
-      itemStyle:{color:i<3?palette(family)[0]:palette(family)[2]}})),
+    o.series=[{type:'bar',barMaxWidth:19,showBackground:true,backgroundStyle:{color:'#F3F7F9'},
+      data:rows.map((r,i)=>({value:r.value,itemStyle:{color:i<3?palette(family)[0]:palette(family)[2]}})),
       label:{show:true,position:'right',color:T.ink,fontWeight:600,fontSize:11,
         formatter:p=>fmt(p.value,c.unit)}}];
     return o;
@@ -270,24 +285,58 @@
     const parts=[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*factor));
     return '#'+parts.map(n=>n.toString(16).padStart(2,'0')).join('');
   }
-  function depthPie(c,family) {
-    const o=composition(c,family,false),colors=palette(family);
-    const bottom={type:'pie',radius:'59%',center:['50%','56%'],silent:true,
-      tooltip:{show:false},label:{show:false},labelLine:{show:false},z:1,
-      itemStyle:{borderColor:'#fff',borderWidth:1},
-      data:c.rows.map((r,i)=>({name:r.category,value:r.value,
-        itemStyle:{color:darken(colors[i%colors.length],.64)}}))};
-    const top={...o.series[0],radius:'59%',center:['50%','49%'],z:2,
-      data:c.rows.map((r,i)=>({name:r.category,value:r.value,
-        itemStyle:{color:colors[i%colors.length]}}))};
-    o.series=[bottom,top];
+  function focusPie(c,family,size) {
+    const o=base(family,c.unit),w=chartWidth(size),colors=palette(family),g=[];
+    o.legend={show:false};o.tooltip={...o.tooltip,trigger:'item',formatter:p=>`${p.name}：<b>${fmt(p.value,'%')}</b>`};
+    o.series=[{type:'pie',radius:'61%',center:['34%','50%'],startAngle:90,
+      avoidLabelOverlap:true,padAngle:0.6,
+      itemStyle:{borderColor:'#fff',borderWidth:3,borderRadius:3},
+      label:{show:false},labelLine:{show:false},
+      data:c.rows.map((r,i)=>({name:r.category,value:r.value,itemStyle:{color:colors[i%colors.length]},
+        label:i===0?{show:true,position:'inside',formatter:`${r.category}\n${fmt(r.value,'%')}`,
+          color:'#fff',fontSize:18,fontWeight:700,lineHeight:26}:undefined}))}];
+    const x=Math.round(w*.64);
+    g.push(graphicText(x,54,'其余学历层次',12,T.muted,700));
+    c.rows.slice(1).forEach((r,i)=>{
+      const y=99+i*51;
+      g.push(graphicRect(x,y-8,10,10,colors[(i+1)%colors.length]));
+      g.push(graphicText(x+19,y,r.category,12,T.ink,500));
+      g.push(graphicText(w-22,y,fmt(r.value,'%'),14,T.ink,700,'right'));
+      if(i<4)g.push(graphicLine(x,y+22,w-22,y+22,'#E8EFF2'));
+    });
+    o.graphic=g;
+    return o;
+  }
+  function halfDonut(c,family,size) {
+    const o=base(family,c.unit),w=chartWidth(size),colors=palette(family),g=[];
+    const lead=[...c.rows].sort((a,b)=>b.value-a.value)[0];
+    o.legend={show:false};o.tooltip={...o.tooltip,trigger:'item',formatter:p=>`${p.name}：<b>${fmt(p.value,'%')}</b>`};
+    o.series=[{type:'pie',radius:['43%','69%'],center:['31%','76%'],startAngle:180,endAngle:0,
+      avoidLabelOverlap:true,padAngle:1.4,itemStyle:{borderColor:'#fff',borderWidth:2,borderRadius:3},
+      label:{show:false},labelLine:{show:false},
+      data:c.rows.map((r,i)=>({name:r.category,value:r.value,itemStyle:{color:colors[i%colors.length]}}))}];
+    g.push(graphicText(w*.31,241,fmt(lead.value,'%'),30,colors[0],700,'center'));
+    g.push(graphicText(w*.31,275,`${lead.category}占比最高`,11,T.muted,600,'center'));
+    const x=Math.round(w*.59);
+    g.push(graphicText(x,58,'学历要求分布',12,T.muted,700));
+    c.rows.forEach((r,i)=>{
+      const y=103+i*49;
+      g.push(graphicRect(x,y-8,10,10,colors[i%colors.length]));
+      g.push(graphicText(x+19,y,r.category,12,T.ink,i===0?700:500));
+      g.push(graphicText(w-22,y,fmt(r.value,'%'),14,i===0?colors[0]:T.ink,700,'right'));
+    });
+    o.graphic=g;
     return o;
   }
   function editorialPie(c,family,size) {
     const o=base(family,c.unit),w=chartWidth(size),colors=palette(family),g=[];
     o.legend={show:false};o.tooltip={...o.tooltip,trigger:'item',formatter:p=>`${p.name}：<b>${fmt(p.value,'%')}</b>`};
-    o.series=[{type:'pie',radius:'55%',center:['31%','51%'],avoidLabelOverlap:true,
-      label:{show:false},labelLine:{show:false},itemStyle:{borderColor:'#fff',borderWidth:2},
+    o.series=[{type:'pie',radius:'51%',center:['30%','51%'],avoidLabelOverlap:true,
+      label:{show:true,position:'outside',fontSize:10,color:T.ink,
+        formatter:p=>`${p.name} ${fmt(p.value,'%')}`},
+      labelLine:{show:true,length:7,length2:7,lineStyle:{color:'#9BABB4'}},
+      labelLayout:{hideOverlap:false,moveOverlap:'shiftY'},
+      itemStyle:{borderColor:'#fff',borderWidth:2},
       data:c.rows.map((r,i)=>({name:r.category,value:r.value,itemStyle:{color:colors[i%colors.length]}}))}];
     const x=Math.round(w*.59);
     g.push(graphicText(x,55,'学历要求结构',12,T.muted,700));
@@ -308,8 +357,8 @@
     o.series=[{type:'pie',radius:['44%','68%'],center:['31%','51%'],avoidLabelOverlap:true,
       label:{show:false},labelLine:{show:false},itemStyle:{borderColor:'#fff',borderWidth:2},
       data:c.rows.map((r,i)=>({name:r.category,value:r.value,itemStyle:{color:colors[i%colors.length]}}))}];
-    g.push(graphicText(w*.31,176,lead.category,13,T.muted,700,'center'));
-    g.push(graphicText(w*.31,211,fmt(lead.value,'%'),25,colors[0],700,'center'));
+    g.push(graphicText(w*.31,187,'最高占比',11,T.muted,600,'center'));
+    g.push(graphicText(w*.31,217,fmt(lead.value,'%'),25,colors[0],700,'center'));
     const x=Math.round(w*.59);
     g.push(graphicText(x,54,'各学历层次',12,T.muted,700));
     c.rows.forEach((r,i)=>{
@@ -386,6 +435,32 @@
         formatter:p=>fmt(p.value,'%')}}];
     return o;
   }
+  function salaryBand(c,family,size) {
+    const o=reportCanvas(family,c.unit),w=chartWidth(size),g=o.graphic,colors=palette(family);
+    const rows=[...c.rows].sort((a,b)=>salaryOrder.indexOf(a.category)-salaryOrder.indexOf(b.category));
+    const sum=rows.reduce((a,r)=>a+Number(r.value),0),peak=[...rows].sort((a,b)=>b.value-a.value)[0];
+    const bandX=22,bandW=w-44;
+    g.push(graphicText(22,33,'岗位薪资结构',13,T.muted,700));
+    g.push(graphicText(w-22,33,`${peak.category.replace('元/月','')}  ${fmt(peak.value,'%')}`,17,colors[0],700,'right'));
+    g.push(graphicText(22,76,'各薪资区间占所列岗位的比例',11,T.muted,500));
+    let x=bandX;
+    rows.forEach((r,i)=>{
+      const bw=bandW*r.value/sum,color=r===peak?colors[0]:colors[Math.min(i+1,colors.length-1)];
+      g.push(graphicRect(x,99,bw,75,color,'#fff'));
+      if(bw>=54)g.push(graphicText(x+bw/2,136,fmt(r.value,'%'),11,'#fff',700,'center'));
+      x+=bw;
+    });
+    g.push(graphicText(22,202,'从低薪资到高薪资依次排列',11,T.muted,600));
+    rows.forEach((r,i)=>{
+      const col=i%2,row=Math.floor(i/2),xx=22+col*(w-44)/2,yy=242+row*51;
+      const color=r===peak?colors[0]:colors[Math.min(i+1,colors.length-1)];
+      g.push(graphicRect(xx,yy-8,10,10,color));
+      g.push(graphicText(xx+18,yy,r.category.replace('元/月',''),11,T.ink,500));
+      g.push(graphicText(xx+(w-44)/2-12,yy,fmt(r.value,'%'),13,r===peak?colors[0]:T.ink,700,'right'));
+      g.push(graphicLine(xx,yy+19,xx+(w-44)/2-12,yy+19,'#E8EFF2'));
+    });
+    return o;
+  }
   function singleLine(c,family) {
     const o=base(family,c.unit),rows=[...c.rows].sort((a,b)=>a.year-b.year);
     o.legend={show:false};o.grid={left:62,right:55,top:28,bottom:55};
@@ -398,9 +473,9 @@
     return o;
   }
   const modes={
-    1:'sectorCards',2:'sectorCards',3:'pairedNodes',4:'pairedNodes',5:'grouped',6:'nodeCards',7:'grouped',8:'nodeCards',
-    9:'ranking',10:'dotRank',11:'depthPie',12:'treemap',14:'milestones',15:'salary',16:'donut',
-    17:'topThree',18:'salary',19:'editorialPie',20:'stacked',21:'salary',22:'editorialDonut',23:'experienceBand'
+    1:'sectorCards',2:'sectorCards',3:'pairedNodes',4:'pairedNodes',5:'grouped',6:'nodeTrends',7:'grouped',8:'nodeTrends',
+    9:'ranking',10:'dotRank',11:'focusPie',12:'treemap',14:'milestones',15:'salary',16:'halfDonut',
+    17:'topThree',18:'salaryBand',19:'editorialPie',20:'stacked',21:'salaryBand',22:'editorialDonut',23:'experienceBand'
   };
   const families={1:'mycos',2:'mycos',3:'mycos',4:'mycos',5:'mycos',6:'mycos',7:'mycos',8:'mycos',
     9:'newJincheng',10:'newJincheng',11:'newJincheng',12:'newJincheng',14:'mycos',15:'newJincheng',
@@ -418,25 +493,27 @@
     editorialDonut:['麦可思','图5-2 / 图5-3 · 构成环图','sheet_maikesi.jpg'],
     experienceBand:['新锦程','图1-6 · 分段构成','sheet_xinjincheng_1.jpg'],
     sectorCards:null,pairedNodes:null,nodeCards:null,dotRank:null,treemap:null,
-    depthPie:null,milestones:null,topThree:null
+    focusPie:null,halfDonut:null,salaryBand:null,nodeTrends:null,milestones:null,topThree:null
   };
   function optionFor(c,size) {
     const mode=modes[c.id],family=families[c.id];
     switch(mode) {
       case 'sectorCards':return sectorCards(c,family,size);
       case 'pairedNodes':return pairedNodes(c,family,size);
-      case 'nodeCards':return nodeCards(c,family,size);
+      case 'nodeTrends':return nodeTrends(c,family,size);
       case 'grouped':return grouped(c,family);
       case 'ranking':return ranking(c,family);
       case 'dotRank':return dots(c,family,true);
       case 'pie':return composition(c,family,false);
       case 'donut':return composition(c,family,true);
-      case 'depthPie':return depthPie(c,family);
+      case 'focusPie':return focusPie(c,family,size);
+      case 'halfDonut':return halfDonut(c,family,size);
       case 'editorialPie':return editorialPie(c,family,size);
       case 'editorialDonut':return editorialDonut(c,family,size);
       case 'treemap':return treemap(c,family);
       case 'stacked':return stacked(c,family);
       case 'salary':return salary(c,family);
+      case 'salaryBand':return salaryBand(c,family,size);
       case 'milestones':return milestones(c,family,size);
       case 'topThree':return topThree(c,family,size);
       case 'experienceBand':return experienceBand(c,family,size);
