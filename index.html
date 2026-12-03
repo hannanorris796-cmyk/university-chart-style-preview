@@ -1,29 +1,30 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" href="data:," />
-  <title>数控技术专业报告｜22 图重设计对照</title>
-  <link rel="stylesheet" href="style.css?v=20261203-22" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>数控技术专业（群）｜22 张图表优化对照</title>
+  <link rel="stylesheet" href="style.css?v=20261203-mx1">
 </head>
 <body>
   <main>
-    <section class="intro">
-      <div><span class="section-no">01 / DESIGN PRINCIPLES</span><h2>按数据结构选图</h2></div>
-      <div class="principles"><span>趋势看变化方向</span><span>分面处理量级差异</span><span>占比看构成关系</span><span>有序区间保留顺序</span></div>
+    <header class="page-head">
+      <div class="kicker">数控技术专业（群）产业适配报告 · 图表样式校对</div>
+      <h1>22 张图表优化前后对照</h1>
+      <p>按高校商业报告的阅读习惯重排图形。左侧为原图，右侧为可编辑的重新设计图；麦可思与新锦程的截图仅作视觉样式参照，图中数值均来自提供的 Excel。</p>
+      <div class="head-actions"><a href="数控技术专业（群）产业适配报告_22张图表数据整理_丰富展示版.xlsx" download>下载原始 Excel</a><a href="https://github.com/hannanorris796-cmyk/university-chart-style-preview" target="_blank" rel="noopener">下载网页源码</a></div>
+    </header>
+    <section class="method" aria-label="图表方法">
+      <span><i class="swatch mycos"></i>麦可思青蓝：年度比较、产业节点、环图</span>
+      <span><i class="swatch new"></i>新锦程蓝：排名、构成、薪资分布</span>
+      <span>原数值直标 · 坐标从零开始 · 说明与来源逐图保留</span>
     </section>
-    <section class="controls" aria-label="筛选图表">
-      <div class="control-label"><span class="section-no">02 / BEFORE & AFTER</span><h2>图表优化对照</h2></div>
-      <div class="filters" id="filters"></div>
-    </section>
-    <p class="data-note">数据取自用户提供的《22 张图表数据整理》工作簿，编号从图 12 跳至图 14。工作簿基于界面截图整理；图 10 含 8 条像素估读值，占比图仅部分条目为 tooltip 精确值，折算条数与样本量均需按源表说明使用。<a href="数控技术专业_22图表_设计与数据总览.xlsx" download>下载重新设计的数据与选型总览 ↗</a></p>
+    <section class="filter-row"><h2>优化效果</h2><div id="filters" role="group" aria-label="筛选图表"></div></section>
     <div id="comparisons"></div>
-    <section class="outro"><span class="section-no">03 / SOURCE & METHOD</span><h2>图型与数据均可回查</h2><p>网页保留每图原稿、重新设计图、源表主推形式和实际选型理由。图 9 的 15 类岗位群采用源表提出的正文替代方案；学历构成中的两张环图及经验构成的两张分段图用于增加阅读节奏。</p><p>选型方法参考 <a href="https://github.com/maverickgao8848/mav-charts" target="_blank" rel="noopener">MAV Charts</a> 与 <a href="https://github.com/larashero3-dotcom/lieflat-charts" target="_blank" rel="noopener">Lieflat Charts</a> 的数据形状分类。页面 SVG 为本项目独立绘制，未冒称为两套仓库的原生模板。</p><a href="数控技术专业_22图表_设计与数据总览.xlsx" download>下载 22 图设计总览 Excel →</a></section>
+    <section class="source-block"><h2>参考与使用方式</h2><p>参考截图：<a href="references/sheet_maikesi.jpg" target="_blank">麦可思图表页</a>、<a href="references/sheet_xinjincheng_1.jpg" target="_blank">新锦程图表页 1</a>、<a href="references/sheet_xinjincheng_2.jpg" target="_blank">新锦程图表页 2</a>、<a href="references/sheet_xinjincheng_3.jpg" target="_blank">新锦程图表页 3</a>。每张图标出所参考的图号；参考图的数据未用于新图。</p><p>点击“编辑数据”可修改本地显示、下载编辑后的 JSON 或恢复源表。图表主题集中在 <code>theme.js</code>，图形模板集中在 <code>chart-options.js</code>，原数据在 <code>charts-data.js</code>。修改一处即可复用到其他报告。</p></section>
   </main>
-  <dialog id="chart-preview" aria-label="放大查看优化图"><div class="preview-head"><h2></h2><button id="preview-close" type="button">关闭</button></div><div class="preview-graphic"></div></dialog>
-  <footer>数控技术专业（群）产业适配报告 · 22 图设计对照 · 2026</footer>
-  <script src="charts-data.js?v=20261203-22"></script>
-  <script src="charts.js?v=20261203-22"></script>
+  <dialog id="editor"><form method="dialog" class="editor-shell"><div class="editor-head"><div><span class="kicker">可编辑图表</span><h2 id="editor-title"></h2></div><button type="submit" class="icon-btn" aria-label="关闭编辑器">×</button></div><p class="editor-hint">直接修改分类、年份和数值；保存后即时重绘。编辑内容只保存在当前浏览器。</p><div class="editor-table-wrap"><table id="editor-table"><thead><tr><th>分类</th><th>年份</th><th>数值</th><th>取值说明</th></tr></thead><tbody></tbody></table></div><div class="editor-actions"><button type="button" id="editor-add">增加一行</button><button type="button" id="editor-reset">恢复源表</button><button type="button" id="editor-export">下载 JSON</button><button type="button" class="primary" id="editor-save">保存并重绘</button></div><p id="editor-error" role="alert"></p></form></dialog>
+  <script src="echarts.min.js"></script><script src="charts-data.js?v=20261203-mx1"></script><script src="theme.js?v=20261203-mx1"></script><script src="chart-options.js?v=20261203-mx1"></script><script src="app.js?v=20261203-mx1"></script>
 </body>
 </html>
