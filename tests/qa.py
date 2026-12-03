@@ -40,6 +40,8 @@ with sync_playwright() as p:
     assert page.locator(".comparison").count() == 22
     assert page.evaluate("window.__REPORT_QA.charts.size") == 22
     assert page.locator(".chart svg").count() == 22
+    assert page.evaluate("Object.values(window.__REPORT_QA.templates.modes).filter(x => ['grouped','ranking','salary','stacked'].includes(x)).length") == 7
+    assert page.evaluate("[...window.__REPORT_QA.charts.values()].every(chart => chart.getDataURL({type:'svg'}).startsWith('data:image/svg+xml'))")
     assert page.evaluate("[...document.querySelectorAll('.original-wrap img')].every(img => img.complete && img.naturalWidth > 0)")
     with page.expect_download() as download:
         page.locator('.comparison[data-id="1"] .figure-actions button').nth(1).click()
@@ -47,7 +49,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(ROOT / "qa-desktop.png"), full_page=False)
     page.locator('.comparison[data-id="11"] .chart').screenshot(path=str(ROOT / "qa-composition.png"))
     page.locator('.comparison[data-id="15"] .chart').screenshot(path=str(ROOT / "qa-salary.png"))
-    for number in (3, 9, 12, 14, 16, 17, 20, 22):
+    for number in (1, 3, 6, 8, 9, 10, 12, 14, 16, 17, 19, 20, 22, 23):
         page.locator(f'.comparison[data-id="{number}"] .chart').screenshot(path=str(ROOT / f"qa-chart-{number}.png"))
     page.locator('.comparison[data-id="1"] .figure-actions button').first.click()
     assert page.locator("#editor").is_visible()
