@@ -40,7 +40,11 @@ with sync_playwright() as p:
     assert page.locator(".comparison").count() == 22
     assert page.evaluate("window.__REPORT_QA.charts.size") == 22
     assert page.locator(".chart svg").count() == 22
-    assert page.evaluate("Object.values(window.__REPORT_QA.templates.modes).filter(x => ['grouped','ranking','salary','stacked'].includes(x)).length") == 7
+    assert page.evaluate("[1,2].every(id => window.__REPORT_QA.templates.modes[id] === 'sectorCards')")
+    assert page.evaluate("[3,4].every(id => window.__REPORT_QA.templates.modes[id] === 'pairedNodes')")
+    assert page.evaluate("[6,8].every(id => window.__REPORT_QA.templates.modes[id] === 'nodeCards')")
+    assert page.evaluate("window.__REPORT_QA.templates.modes[11] === 'depthPie' && window.__REPORT_QA.templates.modes[14] === 'milestones'")
+    assert page.evaluate("window.__REPORT_QA.templates.modes[17] === 'topThree' && window.__REPORT_QA.templates.modes[22] === 'editorialDonut' && window.__REPORT_QA.templates.modes[23] === 'experienceBand'")
     assert page.evaluate("[...window.__REPORT_QA.charts.values()].every(chart => chart.getDataURL({type:'svg'}).startsWith('data:image/svg+xml'))")
     assert page.evaluate("[...document.querySelectorAll('.original-wrap img')].every(img => img.complete && img.naturalWidth > 0)")
     with page.expect_download() as download:
@@ -66,6 +70,8 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 390, "height": 844})
     page.get_by_role("button", name="全部 22 张").click()
     page.screenshot(path=str(ROOT / "qa-mobile.png"), full_page=False)
+    page.locator('.comparison[data-id="1"] .chart').screenshot(path=str(ROOT / "qa-mobile-chart-1.png"))
+    assert page.locator('.comparison[data-id="1"] .chart').evaluate("el => el.clientWidth <= el.closest('.after').clientWidth")
     assert not errors, errors
     browser.close()
 print("BROWSER: 22 SVG charts; edit/reset/filter/mobile passed; no page errors")

@@ -12,33 +12,41 @@
   const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x};
   const file=(name,content,type)=>{const url=URL.createObjectURL(new Blob([content],{type}));const a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
   const value=(v,u)=>C.fmt(v,u);
-  function height(c){const m=C.modes[c.id];return m==='heatmap'||m==='matrix'?500:m==='ranking'?theme.heights.rankLong:m==='dotRank'?510:['pie','donut','treemap','stacked'].includes(m)?theme.heights.composition:theme.heights.default}
+  const customModes=new Set(['sectorCards','pairedNodes','nodeCards','milestones','topThree','editorialPie','editorialDonut','experienceBand']);
+  function height(c){const m=C.modes[c.id];return m==='sectorCards'?400:m==='pairedNodes'?515:m==='nodeCards'?510:m==='ranking'?theme.heights.rankLong:m==='dotRank'?510:m==='experienceBand'?410:['pie','donut','depthPie','editorialPie','editorialDonut','treemap','stacked','topThree'].includes(m)?theme.heights.composition:theme.heights.default}
   function summary(c){const m=C.modes[c.id];
-    if(m==='slope')return '以 2024 年为 100 比较增速；线末保留 2026 年原值。';
-    if(m==='heatmap')return '节点与年份组成数值矩阵；色深仅表示本图内的数量大小。';
-    if(m==='matrix')return '三年原值逐格列出，并用深色突出 2026 年，便于查数。';
+    if(m==='sectorCards')return '每条产业链直接列出 2024、2025、2026 年原值；两年增幅另行标注。';
+    if(m==='pairedNodes')return '每个产业内比较两个节点的 2026 年规模，2024、2025 年原值列在下方。';
+    if(m==='nodeCards')return '每个节点突出 2026 年招聘量，并保留 2024、2025 年原值。';
     if(m==='grouped')return '三个年度并列比较招聘数，柱形从零开始。';
     if(m==='ranking')return '岗位群占比按数值排序，完整名称与原值直接显示。';
     if(m==='dotRank')return '用同一数轴上的点比较岗位需求量，避免重复横条。';
-    if(m==='dot')return '经验类别依自然顺序排布，点位表示各自占比。';
+    if(m==='topThree')return '前三类经验要求直接显示大数值，其余类别在下方列出。';
     if(m==='pie'||m==='donut')return '用扇区表达构成关系，各类别原占比直接标注。';
+    if(m==='depthPie')return '浅层立体饼图强调专科主体；上表面扇区按源值占比绘制。';
+    if(m==='editorialPie')return '饼图展示整体构成，右侧逐项列出学历占比。';
+    if(m==='editorialDonut')return '环图中心标出最高学历层次，右侧列出所有原占比。';
     if(m==='treemap')return '矩形面积表示经验构成；下方列出全部原占比供精确查阅。';
     if(m==='stacked')return '单条分段图说明经验构成，分段按源值合计绘制。';
     if(m==='salary')return '薪资区间依自然顺序排列，最高占比区间加深显示。';
-    if(m==='singleLine')return '按年度连接三个原值，展示岗位需求的变化方向。';
+    if(m==='milestones')return '三个年度原值逐卡列出，重点突出 2026 年岗位需求。';
+    if(m==='experienceBand')return '分段长度表示经验占比，下方完整列出各类别原值。';
     return '源表数值可在下方查阅。'}
   function table(c){const d=el('details','data-details');const s=el('summary',null,`查看 ${c.rows.length} 条源数据`);d.append(s);const wrap=el('div','source-table-wrap');const t=el('table','source-table');const head=el('tr');['分类','年份','数值','取值说明'].forEach(x=>head.append(el('th',null,x)));t.append(head);c.rows.forEach(r=>{const tr=el('tr');[r.category,r.year||'—',value(r.value,c.unit),r.method||'见原表'].forEach(x=>tr.append(el('td',null,x)));t.append(tr)});wrap.append(t);d.append(wrap);return d}
   function valueKey(c){const key=el('div','value-key');const colors=C.palette(C.families[c.id]);c.rows.forEach((r,i)=>{const item=el('span');const sw=el('i');sw.style.background=colors[i%colors.length];item.append(sw,document.createTextNode(`${r.category} ${value(r.value,c.unit)}`));key.append(item)});return key}
-  function renderFigure(c){const node=document.getElementById(`figure-${c.id}`);if(!node)return;let inst=charts.get(c.id);if(inst)inst.dispose();inst=echarts.init(node,null,{renderer:'svg'});inst.setOption(C.optionFor(c),true);charts.set(c.id,inst)}
+  function renderFigure(c){const node=document.getElementById(`figure-${c.id}`);if(!node)return;let inst=charts.get(c.id);if(inst)inst.dispose();inst=echarts.init(node,null,{renderer:'svg'});inst.setOption(C.optionFor(c,{width:node.clientWidth,height:node.clientHeight}),true);charts.set(c.id,inst)}
+  function resizeFigure(c){const inst=charts.get(c.id),node=document.getElementById(`figure-${c.id}`);if(!inst||!node)return;inst.resize();if(customModes.has(C.modes[c.id]))inst.setOption(C.optionFor(c,{width:node.clientWidth,height:node.clientHeight}),true)}
   function create(c){const mode=C.modes[c.id],family=C.families[c.id],ref=C.refs[mode],card=el('article','comparison');card.dataset.id=String(c.id);card.dataset.group=Object.entries(ids).find(([,list])=>list.includes(c.id))?.[0]||'all';
     const top=el('header','comparison-head');const num=el('div','figure-index',`图 ${String(c.id).padStart(2,'0')} / ${String(c.page||'').padStart(2,'0')} 页`);const title=el('h3',null,c.title);const subtitle=el('p','subtitle',`${c.scope} · ${c.measure} · 单位：${c.unit}`);const left=el('div');left.append(num,title,subtitle);const tag=el('span',`family ${family}`,family==='mycos'?'麦可思样式':'新锦程样式');top.append(left,tag);card.append(top);
     const compare=el('div','compare-grid');const before=el('section','before');before.append(el('h4',null,'优化前 · 原报告图'));const original=el('div','original-wrap');const img=el('img');img.src=c.original;img.alt=`图${c.id}原报告图：${c.title}`;img.loading='eager';original.append(img);before.append(original);
-    const after=el('section','after');const ah=el('div','after-head');ah.append(el('h4',null,'优化后 · 可编辑图表'));const actions=el('div','figure-actions');const edit=el('button',null,'编辑数据');edit.type='button';edit.addEventListener('click',()=>openEditor(c.id));const svg=el('button',null,'下载 SVG');svg.type='button';svg.addEventListener('click',()=>downloadSvg(c));actions.append(edit,svg);ah.append(actions);after.append(ah);const chart=el('div','chart');chart.id=`figure-${c.id}`;chart.style.height=`${height(c)}px`;chart.setAttribute('role','img');chart.setAttribute('aria-label',`${c.title}，${summary(c)}`);after.append(chart);if(['pie','donut','stacked','treemap'].includes(mode))after.append(valueKey(c));const insight=el('p','chart-insight',summary(c));after.append(insight);compare.append(before,after);card.append(compare);
+    const after=el('section','after');const ah=el('div','after-head');ah.append(el('h4',null,'优化后 · 可编辑图表'));const actions=el('div','figure-actions');const edit=el('button',null,'编辑数据');edit.type='button';edit.addEventListener('click',()=>openEditor(c.id));const svg=el('button',null,'下载 SVG');svg.type='button';svg.addEventListener('click',()=>downloadSvg(c));actions.append(edit,svg);ah.append(actions);after.append(ah);const chart=el('div','chart');chart.id=`figure-${c.id}`;chart.dataset.mode=mode;chart.style.height=`${height(c)}px`;chart.setAttribute('role','img');chart.setAttribute('aria-label',`${c.title}，${summary(c)}`);after.append(chart);if(['pie','donut','depthPie','stacked','treemap'].includes(mode))after.append(valueKey(c));const insight=el('p','chart-insight',summary(c));after.append(insight);compare.append(before,after);card.append(compare);
     const foot=el('footer','figure-foot');const meta=el('div','foot-meta');meta.append(el('strong',null,'样式参考：'));if(ref){const refLink=el('a',null,`${ref[0]} · ${ref[1]} ↗`);refLink.href=`references/${ref[2]}`;refLink.target='_blank';refLink.rel='noopener';meta.append(refLink,el('span','reference-only','（借鉴图形与色彩；统计对象不同）'))}else{meta.append(el('span',null,'提供的商业报告截图中无同图型案例；沿用统一色彩和报告排版。'))}foot.append(meta);
     const source=el('p',null,`数据来源：用户提供的《22 张图表数据整理》图 ${c.id}；原报告第 ${c.page} 页。${c.sourceNote||''}`);foot.append(source);
-    if(mode==='slope')foot.append(el('p','sum-note','纵轴为派生增长指数（2024 年 = 100）；悬停与源数据表显示各年原值。'));
-    if(mode==='heatmap')foot.append(el('p','sum-note','颜色深浅仅在本图内比较；格内为源表原值。'));
-    const total=c.unit==='%'?c.rows.reduce((a,r)=>a+Number(r.value),0):null;if(total!=null&&['pie','donut','stacked','treemap'].includes(mode)&&Math.abs(total-100)>.05)foot.append(el('p','sum-note',`源表占比合计 ${value(total,'%')}；图形按该合计绘制，文字仍显示源值。`));
+    if(mode==='sectorCards')foot.append(el('p','sum-note','两年增幅由 2024 与 2026 年原值计算；三个年度原值在图内列出。'));
+    if(mode==='pairedNodes')foot.append(el('p','sum-note','横条仅在同一产业面板内共用刻度；跨面板请比较标注的原值。'));
+    if(mode==='milestones')foot.append(el('p','sum-note','倍数由 2026 年原值除以 2025 年原值计算。'));
+    if(mode==='depthPie')foot.append(el('p','sum-note','立体厚度只作视觉层次，上表面的扇区角度表示原占比。'));
+    const total=c.unit==='%'?c.rows.reduce((a,r)=>a+Number(r.value),0):null;if(total!=null&&['pie','donut','depthPie','editorialPie','editorialDonut','stacked','treemap','experienceBand'].includes(mode)&&Math.abs(total-100)>.05)foot.append(el('p','sum-note',`源表占比合计 ${value(total,'%')}；图形按该合计绘制，文字仍显示源值。`));
     foot.append(table(c));card.append(foot);return card}
   function downloadSvg(c){const chart=charts.get(c.id);if(!chart){renderFigure(c)}const url=charts.get(c.id).getDataURL({type:'svg',backgroundColor:'#fff'});const a=el('a');a.href=url;a.download=`图${c.id}-${c.title.replace(/[\\/:*?"<>|]/g,'')}.svg`;a.click()}
   function saveStore(){try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(data.map(c=>[c.id,c.rows]))))}catch(_){}}
@@ -52,11 +60,11 @@
   $('#editor-reset').addEventListener('click',()=>{editing.rows=structuredClone(originals.find(x=>x.id===editing.id).rows);fillEditor(editing);saveStore();refresh(editing)});
   $('#editor-save').addEventListener('click',()=>{try{editing.rows=readEditor();saveStore();refresh(editing);$('#editor').close()}catch(err){$('#editor-error').textContent=err.message}});
   $('#editor-export').addEventListener('click',()=>{try{const rows=readEditor();file(`图${editing.id}-可编辑数据.json`,JSON.stringify({...editing,rows},null,2),'application/json;charset=utf-8')}catch(err){$('#editor-error').textContent=err.message}});
-  function filter(name){document.querySelectorAll('#filters button').forEach(b=>{b.classList.toggle('active',b.dataset.filter===name);b.setAttribute('aria-pressed',String(b.dataset.filter===name))});document.querySelectorAll('.comparison').forEach(card=>{const show=name==='all'||card.dataset.group===name;card.hidden=!show;if(show)charts.get(Number(card.dataset.id))?.resize()});const url=new URL(location.href);if(name==='all')url.searchParams.delete('group');else url.searchParams.set('group',name);history.replaceState(null,'',url)}
+  function filter(name){document.querySelectorAll('#filters button').forEach(b=>{b.classList.toggle('active',b.dataset.filter===name);b.setAttribute('aria-pressed',String(b.dataset.filter===name))});document.querySelectorAll('.comparison').forEach(card=>{const show=name==='all'||card.dataset.group===name;card.hidden=!show;if(show){const c=data.find(x=>x.id===Number(card.dataset.id));resizeFigure(c)}});const url=new URL(location.href);if(name==='all')url.searchParams.delete('group');else url.searchParams.set('group',name);history.replaceState(null,'',url)}
   const holder=$('#comparisons');data.forEach(c=>holder.append(create(c)));
   groups.forEach(([id,label])=>{const b=el('button',null,label);b.type='button';b.dataset.filter=id;b.addEventListener('click',()=>filter(id));$('#filters').append(b)});
   data.forEach(renderFigure);
   const initial=new URL(location.href).searchParams.get('group');filter(groups.some(x=>x[0]===initial)?initial:'all');
-  let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>charts.forEach(ch=>ch.resize()),150)});
+  let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>data.forEach(resizeFigure),150)});
   window.__REPORT_QA={data,charts,templates:C};
 })();
